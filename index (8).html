@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dry1 CRM</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dry1 CRM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #0F172A; font-family: Arial, Helvetica, sans-serif; }
+  #app { border: 0; width: 100%; height: 100%; display: block; }
+  #splash { position: fixed; inset: 0; background: #0F172A; color: #fff; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 14px; z-index: 5; transition: opacity .4s; }
+  #splash img { width: 96px; height: 96px; border-radius: 22px; }
+  #splash small { opacity: .7; }
+  #offline { display: none; position: fixed; inset: 0; background: #0F172A; color: #fff; z-index: 9;
+             flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; }
+  #offline button { background: #2563EB; color: #fff; border: 0; border-radius: 12px; padding: 12px 22px; font-size: 16px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <img src="icons/icon-192.png" alt="Dry1">
+  <b>Dry1 Laundry &amp; Saree Care</b>
+  <small>Loading CRM... (first open can take up to 30 sec)</small>
+</div>
+
+<div id="offline">
+  <h2>No internet connection</h2>
+  <p>Please connect to the internet and try again.</p>
+  <button onclick="location.reload()">Retry</button>
+</div>
+
+<!-- The real CRM (Streamlit app). embed=true hides Streamlit's top toolbar/footer. -->
+<iframe id="app" title="Dry1 CRM"
+        src="https://dry1-crm.streamlit.app/?embed=true"
+        allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+
+<script>
+  const frame = document.getElementById("app");
+  const splash = document.getElementById("splash");
+  const offline = document.getElementById("offline");
+
+  frame.addEventListener("load", () => {
+    splash.style.opacity = "0";
+    setTimeout(() => splash.style.display = "none", 450);
+  });
+  setTimeout(() => { splash.style.opacity = "0"; setTimeout(() => splash.style.display = "none", 450); }, 20000);
+
+  function checkOnline() { offline.style.display = navigator.onLine ? "none" : "flex"; }
+  window.addEventListener("online", checkOnline);
+  window.addEventListener("offline", checkOnline);
+  checkOnline();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+</script>
+</body>
+</html>
